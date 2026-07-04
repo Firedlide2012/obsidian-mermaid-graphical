@@ -1,0 +1,57 @@
+.ttm-view {
+  padding: 12px;
+}
+
+.ttm-view h2 {
+  margin-top: 0;
+}
+
+.ttm-view h3 {
+  margin: 16px 0 8px;
+}
+
+.ttm-input,
+.ttm-preview {
+  width: 100%;
+  min-height: 180px;
+  resize: vertical;
+  font-family: var(--font-monospace);
+  font-size: 12px;
+  line-height: 1.4;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  padding: 8px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+
+.ttm-preview {
+  min-height: 260px;
+}
+
+.ttm-help {
+  margin: 0 0 12px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-secondary);
+}
+
+.ttm-help summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ttm-help-body pre {
+  white-space: pre-wrap;
+  overflow-x: auto;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--background-primary);
+}
+
+.ttm-settings-json {
+  width: 100%;
+  min-height: 220px;
+  font-family: var(--font-monospace);
+}

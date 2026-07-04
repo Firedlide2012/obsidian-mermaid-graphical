@@ -1,0 +1,10 @@
+{
+  "id": "table-to-mermaid-graph",
+  "name": "Table to Mermaid Graph",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Convert Markdown relationship tables into Mermaid graph diagrams from a side view.",
+  "author": "Jon W / ChatGPT",
+  "authorUrl": "",
+  "isDesktopOnly": false
+}
