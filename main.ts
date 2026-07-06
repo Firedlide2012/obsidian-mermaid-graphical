@@ -318,6 +318,38 @@ function generateMermaid(
   return `\`\`\`mermaid\n${lines.join("\n")}\n\`\`\``;
 }
 
+function getActiveMarkdownFile(app: App): TFile | null {
+  const activeFile = app.workspace.getActiveFile();
+  if (activeFile && activeFile.extension === "md") return activeFile;
+
+  const markdownLeaves = app.workspace.getLeavesOfType("markdown");
+  for (const leaf of markdownLeaves) {
+    const view = leaf.view;
+    if (view instanceof MarkdownView && view.file) return view.file;
+  }
+
+  return null;
+}
+
+function getEditorForFile(app: App, file: TFile): Editor | null {
+  const activeView = app.workspace.getActiveViewOfType(MarkdownView);
+  if (activeView?.file?.path === file.path) return activeView.editor;
+
+  const markdownLeaves = app.workspace.getLeavesOfType("markdown");
+  for (const leaf of markdownLeaves) {
+    const view = leaf.view;
+    if (view instanceof MarkdownView && view.file?.path === file.path) return view.editor;
+  }
+
+  return null;
+}
+
+async function appendToMarkdownFile(app: App, file: TFile, text: string) {
+  const current = await app.vault.read(file);
+  const separator = current.trim().length ? "\n\n" : "";
+  await app.vault.modify(file, `${current}${separator}${text}\n`);
+}
+
 function renderHelp(container: HTMLElement) {
   const details = container.createEl("details", { cls: "ttm-help" });
   details.createEl("summary", { text: "Help: table model and relationship semantics" });
@@ -446,13 +478,13 @@ class TableToMermaidView extends ItemView {
   }
 
   async loadTablesFromActiveNote() {
-    const view = this.app.workspace.getActiveViewOfType(MarkdownView);
-    if (!view?.file) {
-      new Notice("Open a Markdown note first.");
+    const file = getActiveMarkdownFile(this.app);
+    if (!file) {
+      new Notice("Open a Markdown note first, then reload tables.");
       return;
     }
 
-    const content = await this.app.vault.read(view.file);
+    const content = await this.app.vault.read(file);
     this.tables = findTables(content);
     this.tableSelect.empty();
 
@@ -501,15 +533,21 @@ class TableToMermaidView extends ItemView {
       return;
     }
 
-    const view = this.app.workspace.getActiveViewOfType(MarkdownView);
-    if (!view) {
+    const file = getActiveMarkdownFile(this.app);
+    if (!file) {
       new Notice("Open a Markdown note first.");
       return;
     }
 
-    const editor = view.editor;
-    editor.replaceSelection(`\n\n${mermaid}\n`);
-    new Notice("Mermaid graph inserted.");
+    const editor = getEditorForFile(this.app, file);
+    if (editor) {
+      editor.replaceSelection(`\n\n${mermaid}\n`);
+      new Notice(`Mermaid graph inserted into ${file.basename}.`);
+      return;
+    }
+
+    await appendToMarkdownFile(this.app, file, mermaid);
+    new Notice(`Mermaid graph appended to ${file.basename}.`);
   }
 
   async createGraphNote() {

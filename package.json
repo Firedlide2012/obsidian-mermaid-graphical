@@ -1,6 +1,6 @@
 {
   "name": "obsidian-table-to-mermaid-graph",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Obsidian plugin to convert markdown tables into Mermaid graph blocks.",
   "main": "main.js",
   "scripts": {
